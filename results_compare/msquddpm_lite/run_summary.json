@@ -1,0 +1,37 @@
+{
+  "model_variant": "msquddpm_lite",
+  "parameter_count": 222816,
+  "device": "cuda",
+  "betas": [
+    0.019999999552965164,
+    0.05999999865889549,
+    0.10000000149011612,
+    0.14000000059604645,
+    0.18000000715255737
+  ],
+  "train_size": 102,
+  "test_size": 26,
+  "final_epoch_metrics": {
+    "epoch": 120.0,
+    "train_loss": 0.22589492622543783,
+    "train_fidelity": 0.7741050782546498,
+    "val_loss": 0.29327167608799076,
+    "val_fidelity": 0.7067283239120092
+  },
+  "best_epoch_metrics": {
+    "epoch": 78.0,
+    "train_loss": 0.22496804614472232,
+    "train_fidelity": 0.7750319686590457,
+    "val_loss": 0.291439875578269,
+    "val_fidelity": 0.7085601121951373
+  },
+  "strongest_noise_metrics": {
+    "timestep": 5.0,
+    "noisy_fidelity_mean": 0.6106255192023057,
+    "recon_fidelity_mean": 0.7239374770567968,
+    "noisy_mmd": 0.4836341417542895,
+    "recon_mmd": 0.13062539767711667,
+    "noisy_wasserstein": 0.42055108208335,
+    "recon_wasserstein": 0.3008074286353362
+  }
+}

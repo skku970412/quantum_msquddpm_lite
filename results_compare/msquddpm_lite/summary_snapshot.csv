@@ -1,0 +1,2 @@
+model_variant,best_val_epoch,best_val_loss,best_val_fidelity,last_recon_fidelity,last_noisy_fidelity,parameter_count
+msquddpm_lite,78,0.291439875578269,0.7085601121951373,0.7239374770567968,0.6106255192023057,222816

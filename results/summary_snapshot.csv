@@ -1,0 +1,2 @@
+split,best_val_epoch,best_val_loss,best_val_fidelity,last_recon_fidelity,last_noisy_fidelity
+test,172,0.27742759386698407,0.7225724122463129,0.7198285987743964,0.6106255192023057
