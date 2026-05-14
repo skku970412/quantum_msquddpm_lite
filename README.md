@@ -133,7 +133,3 @@ python main.py \
   - `.venv/`
   - `__pycache__/`
   - smoke / probe용 임시 결과 폴더
-
-## 지원서용 문장
-
-`4-qubit quantum state ensemble을 대상으로 depolarizing noise 기반의 MSQuDDPM-lite benchmark를 직접 구현하고 평가했습니다. statevector와 density matrix를 순수 시뮬레이션으로 다루면서 noisy-to-clean reverse generator를 학습했고, fidelity, fidelity-kernel MMD, Wasserstein distance를 함께 측정해 생성 품질을 비교했습니다. structured generator 계열 내부 비교에서는 T-MSQuDDPM-lite가 기존 MSQuDDPM-lite보다 더 높은 validation fidelity와 더 낮은 Wasserstein distance를 기록했습니다.`
