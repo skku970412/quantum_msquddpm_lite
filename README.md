@@ -1,6 +1,10 @@
-# MSQuDDPM-lite Benchmark for 4-Qubit Quantum State Ensembles
+# MSQuDDPM-lite · 4큐비트 양자 상태 복원
 
-4-qubit quantum state ensemble에 대해 depolarizing noise 기반의 **resource-efficient QuDDPM-lite experiment**를 수행하는 순수 시뮬레이션 프로젝트다. 논문 전체 재현이 아니라, 지원서와 GitHub 포트폴리오에 바로 올릴 수 있는 **MSQuDDPM-lite benchmark** 형태로 정리했다.
+탈분극 잡음을 더한 양자 상태를 세 가지 모델로 복원하고, 원본과의 유사도(fidelity)와 표본 분포의 차이를 비교하는 PyTorch 실험입니다.
+
+동일한 120에포크 비교에서 가장 강한 잡음 조건의 입력 fidelity는 **0.6106**이었습니다. 시간 정보를 사용한 `t_msquddpm_lite`는 0.7353, `msquddpm_lite`는 0.7239를 기록했습니다. 이 설정에서 가장 높은 값은 직접 진폭을 다루는 기준 모델의 0.9967입니다.
+
+[세 모델의 비교표](results_compare/variant_comparison.csv) · [별도 200에포크 실행 기록](results/run_summary.json) · [모델 구현](models.py)
 
 ## 핵심 내용
 
@@ -75,10 +79,9 @@ quantum-msquddpm-lite/
 ## 실행 방법
 
 ```bash
-cd /home/work/llama_young/quantum-msquddpm-lite
-python3 -m venv .venv --system-site-packages
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 python main.py
 ```
 
@@ -119,17 +122,3 @@ python main.py \
 - `results_compare/<variant>/metrics.csv`
 - `results_compare/<variant>/loss_curve.png`
 - `results_compare/<variant>/fidelity_vs_noise.png`
-
-## GitHub 업로드 메모
-
-- README 이미지는 모두 상대경로로 연결되어 GitHub에서 바로 렌더링된다.
-- 커밋 권장 대상:
-  - 소스 코드
-  - `results/`
-  - `results_compare/`
-  - `README.md`
-  - `.gitignore`
-- 커밋 비권장 대상:
-  - `.venv/`
-  - `__pycache__/`
-  - smoke / probe용 임시 결과 폴더
