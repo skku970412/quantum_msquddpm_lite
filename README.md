@@ -1,42 +1,19 @@
 # MSQuDDPM-lite · 4큐비트 양자 상태 복원
 
-탈분극 잡음을 더한 양자 상태를 세 가지 모델로 복원하고, 원본과의 유사도(fidelity)와 표본 분포의 차이를 비교하는 PyTorch 실험입니다.
+탈분극 잡음을 다섯 단계로 더한 뒤 세 가지 모델이 원본 상태를 얼마나 잘 복원하는지 비교했습니다. 핵심 질문은 **잡음 단계 정보를 모델에 넣으면 복원 결과가 얼마나 달라지는가**입니다.
 
-동일한 120에포크 비교에서 가장 강한 잡음 조건의 입력 fidelity는 **0.6106**이었습니다. 시간 정보를 사용한 `t_msquddpm_lite`는 0.7353, `msquddpm_lite`는 0.7239를 기록했습니다. 이 설정에서 가장 높은 값은 직접 진폭을 다루는 기준 모델의 0.9967입니다.
+[모델별 결과 CSV](results_compare/variant_comparison.csv) · [단일 모델 학습 기록](results/run_summary.json) · [학습 코드](train.py)
 
-[세 모델의 비교표](results_compare/variant_comparison.csv) · [별도 200에포크 실행 기록](results/run_summary.json) · [모델 구현](models.py)
+## 1. 비교 조건
 
-## 핵심 내용
+[데이터 생성기](datasets.py)가 만든 4큐비트 상태 128개에 [탈분극 채널](noise.py)을 적용합니다. 한 단계가 지날 때마다 기존 상태에 균일 혼합 상태를 더합니다. 세 모델에 같은 잡음 단계 수, 배치 크기 64, 120에포크를 적용했습니다.
 
-- 4-qubit statevector / density matrix를 직접 다룬다.
-- forward process는 depolarizing channel `rho_t = (1 - beta_t) * rho_(t-1) + beta_t * I / dim`를 사용한다.
-- reverse model은 세 가지 variant를 비교한다.
-  - `quddpm_baseline`
-  - `msquddpm_lite`
-  - `t_msquddpm_lite`
-- 평가는 fidelity, fidelity-kernel MMD, Wasserstein distance로 수행한다.
+- `quddpm_baseline`은 상태의 진폭을 직접 다룹니다.
+- `msquddpm_lite`와 `t_msquddpm_lite`는 구조화된 생성기이며 후자는 시간 단계 정보도 사용합니다.
 
-## Result Preview
+## 2. 가장 강한 잡음에서의 결과
 
-| Training loss | Fidelity vs noise |
-| --- | --- |
-| ![Training loss](results/loss_curve.png) | ![Fidelity vs noise](results/fidelity_vs_noise.png) |
-
-![Variant comparison](results_compare/variant_comparison.png)
-
-## 최신 결과 요약
-
-### Main run
-
-- 설정: `dataset_size=128`, `noise_steps=5`, `epochs=200`, `batch_size=64`, `device=cuda`
-- 최고 validation fidelity: `0.7226`
-- strongest-noise step `t=5`
-  - noisy input fidelity: `0.6106`
-  - reconstructed fidelity: `0.7198`
-
-### Variant comparison
-
-설정: `dataset_size=128`, `noise_steps=5`, `epochs=120`, `batch_size=64`, `device=cuda`
+잡음만 적용한 입력의 fidelity는 **0.6106**입니다. 표의 마지막 열은 같은 입력에 복원 모델을 적용한 값입니다.
 
 | Variant | Params | Best Val Fidelity | Strongest-noise Recon Fidelity |
 | --- | ---: | ---: | ---: |
@@ -44,81 +21,31 @@
 | `t_msquddpm_lite` | 540,016 | 0.7352 | 0.7353 |
 | `msquddpm_lite` | 222,816 | 0.7086 | 0.7239 |
 
-해석:
+두 구조화된 생성기 중 시간 정보를 쓴 모델의 fidelity가 0.0114 높았습니다. 파라미터 수도 222,816개에서 540,016개로 달라서 이 차이를 시간 정보 하나의 효과로 해석하기는 어렵습니다. 이 데이터에서는 진폭을 직접 다루는 기준 모델의 값이 가장 높았습니다.
 
-- direct amplitude 기반 `quddpm_baseline`은 이 작은 pure-state 복원 설정에서 거의 upper-bound처럼 동작했다.
-- structured generator 계열 내부 비교에서는 `t_msquddpm_lite`가 `msquddpm_lite`보다 더 높은 validation fidelity와 더 낮은 Wasserstein distance를 보였다.
+![모델별 복원 성능](results_compare/variant_comparison.png)
 
-## 프로젝트 구조
+## 3. 세 모델 비교 실행
 
-```text
-quantum-msquddpm-lite/
-├── main.py
-├── datasets.py
-├── noise.py
-├── metrics.py
-├── models.py
-├── train.py
-├── visualize.py
-├── requirements.txt
-├── results/
-├── results_compare/
-└── README.md
-```
+저장소 루트에서 실행합니다. `--results-dir`에 새 경로를 지정해 함께 제공된 실험 자료를 보존합니다.
 
-## 파일 역할
-
-- `main.py`: 데이터 생성, 학습, 평가, 결과 저장을 수행하는 진입점
-- `datasets.py`: product clustered ensemble과 Bell-like entangled ensemble 생성
-- `noise.py`: beta schedule, depolarizing channel, denoising example 생성
-- `metrics.py`: fidelity, MMD, Wasserstein distance 계산
-- `models.py`: 세 가지 reverse model variant 정의
-- `train.py`: 학습 루프와 validation / stepwise evaluation
-- `visualize.py`: 결과 그래프 생성
-
-## 실행 방법
-
-```bash
+```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python main.py
+python main.py --compare-variants --epochs 120 --dataset-size 128 --batch-size 64 --noise-steps 5 --results-dir compare_local
 ```
 
-특정 variant 실행:
+`compare_local/variant_comparison.csv`에서 각 모델의 최고 검증 fidelity와 마지막 잡음 단계의 복원 fidelity를 구분해 읽습니다. [metrics.py](metrics.py)에서 fidelity, MMD와 Wasserstein 거리의 계산 방식을 확인할 수 있습니다.
 
-```bash
-python main.py --model-variant quddpm_baseline
-python main.py --model-variant msquddpm_lite
-python main.py --model-variant t_msquddpm_lite
+## 4. 단일 모델 학습 기록
+
+별도 200에포크 실행에서는 172번째 에포크의 검증 fidelity가 0.7226으로 가장 높았습니다. 가장 강한 잡음의 복원 fidelity는 0.7198이었습니다. 학습 길이가 다르므로 이 기록은 앞의 120에포크 비교표와 분리했습니다.
+
+```sh
+python main.py --model-variant msquddpm_lite --epochs 200 --dataset-size 128 --batch-size 64 --noise-steps 5 --results-dir single_local
 ```
 
-세 variant 비교 실행:
+[학습 손실](results/loss_curve.png) · [잡음 단계별 fidelity](results/fidelity_vs_noise.png) · [실험 진입점](main.py) · [모델 구현](models.py)
 
-```bash
-python main.py \
-  --compare-variants \
-  --epochs 120 \
-  --dataset-size 128 \
-  --batch-size 64 \
-  --noise-steps 5 \
-  --results-dir results_compare
-```
-
-## 출력 파일
-
-기본 실험:
-
-- `results/metrics.csv`
-- `results/loss_curve.png`
-- `results/fidelity_vs_noise.png`
-- `results/mmd_wasserstein_table.csv`
-- `results/run_summary.json`
-
-비교 실험:
-
-- `results_compare/variant_comparison.csv`
-- `results_compare/variant_comparison.png`
-- `results_compare/<variant>/metrics.csv`
-- `results_compare/<variant>/loss_curve.png`
-- `results_compare/<variant>/fidelity_vs_noise.png`
+모든 수치는 시뮬레이션 결과입니다. 생성 분포까지 비교하려면 [6큐비트 실험](https://github.com/skku970412/quantum_msquddpm_proj)의 평가 방법을 참고하세요.
